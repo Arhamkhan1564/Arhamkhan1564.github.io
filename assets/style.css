@@ -59,3 +59,33 @@ nav a[aria-current=page]:after{content:"";height:2px;background:var(--accent);po
 @media(max-width:1200px){.nav{gap:18px;padding:12px 24px}.brand{font-size:18px}.brand-emblem{width:42px;height:42px}nav{gap:15px}nav a{font-size:13px}}
 @media(max-width:950px){.nav{min-height:76px;flex-wrap:wrap;gap:12px}.brand{flex:1;font-size:19px}.menu-toggle{display:flex;align-items:center;gap:7px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}.nav nav{order:4;width:100%;flex-basis:100%;display:none;flex-wrap:wrap;justify-content:flex-start;gap:10px 20px;padding:8px 0}.nav nav.is-open{display:flex}.nav nav a{font-size:15px;padding:10px 0}.nav nav a[aria-current=page]:after{bottom:2px}}
 @media(max-width:400px){.nav{padding:12px 16px}.brand{font-size:17px}.brand-emblem{width:36px;height:36px}.brand-emblem svg{width:29px;height:29px}.menu-toggle span{display:none}}
+
+/* Ambient network — decorative, non-interactive and motion-aware */
+body{isolation:isolate}
+.ambient-scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.ambient-scene::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#10c99608 1px,transparent 1px),linear-gradient(90deg,#10c99608 1px,transparent 1px);background-size:58px 58px;mask-image:radial-gradient(ellipse at 70% 35%,#000 0%,transparent 85%)}
+.ambient-scene::after{content:"";position:absolute;inset:-20%;background:radial-gradient(ellipse at 20% 35%,#0c987314,transparent 32%),radial-gradient(ellipse at 75% 65%,#166e8e18,transparent 35%);animation:ambientDrift 22s ease-in-out infinite alternate}
+.ambient-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+@keyframes ambientDrift{from{transform:translate3d(-3%,-2%,0)}to{transform:translate3d(4%,3%,0)}}
+header{background:color-mix(in srgb,var(--bg) 89%,transparent);backdrop-filter:blur(16px)}
+.brand-emblem{animation:emblemPulse 5s ease-in-out infinite}
+@keyframes emblemPulse{50%{box-shadow:0 0 28px #10c99655}}
+nav a::after{content:"";position:absolute;bottom:3px;left:0;right:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .23s ease}
+nav a:hover::after,nav a[aria-current=page]::after{transform:scaleX(1)}
+.identity-home .orbit-a{animation:orbitSpin 55s linear infinite}
+@keyframes orbitSpin{to{transform:rotate(360deg)}}
+.identity-home .orbit-node{animation:nodeGlow 4s ease-in-out infinite}
+.identity-home .node-b{animation-delay:2s}
+@keyframes nodeGlow{50%{opacity:.4;box-shadow:0 0 7px var(--accent)}}
+.identity-home .identity-frame{transition:box-shadow .35s ease,border-color .35s ease}
+.identity-home .identity-frame:hover{border-color:var(--accent);box-shadow:0 26px 80px #0005,0 0 35px #10c99638}
+.card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.card:hover{box-shadow:var(--shadow),0 0 22px #10c99612}
+.btn.primary{box-shadow:0 8px 24px #10c99618;transition:transform .2s,box-shadow .2s,border-color .2s}
+.btn.primary:hover{box-shadow:0 8px 30px #10c99645}
+.motion-ready .reveal-item{animation:sectionReveal .65s cubic-bezier(.2,.7,.25,1) both;animation-delay:var(--reveal-delay,0ms)}
+@keyframes sectionReveal{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+html[data-theme=light] .ambient-scene{opacity:.55}
+html[data-theme=light] .ambient-scene::before{background-image:linear-gradient(#087b5e10 1px,transparent 1px),linear-gradient(90deg,#087b5e10 1px,transparent 1px)}
+@media(prefers-reduced-motion:reduce){.ambient-scene::after,.brand-emblem,.identity-home .orbit-a,.identity-home .orbit-node,.motion-ready .reveal-item{animation:none!important}.ambient-scene canvas{display:none}}
+@media print{.ambient-scene{display:none!important}}
