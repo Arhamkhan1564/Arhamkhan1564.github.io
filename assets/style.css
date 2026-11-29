@@ -114,3 +114,33 @@ html[data-theme=light] .ambient-scene::before{background-image:linear-gradient(#
 @media(max-width:950px){.nav .menu-toggle{display:inline-flex}.nav nav a{min-height:44px;padding:8px 5px}}
 @media(max-width:520px){.identity-actions .btn{flex:1 1 150px}.identity-social{gap:8px}}
 @media print{.interactive-card .textlink::after{display:none}}
+
+/* Refined editorial typography and understated motion */
+:root{--ease-out:cubic-bezier(.22,.68,.25,1)}
+body{line-height:1.7}
+.identity-copy h1{font-size:clamp(3rem,6.1vw,6.4rem);font-weight:750;line-height:1.06;letter-spacing:-.047em;margin-bottom:18px}
+.identity-copy h1 span{background:none;color:var(--accent);-webkit-text-fill-color:currentColor}
+.intro h1{font-weight:720;letter-spacing:-.04em;line-height:1.13;margin-bottom:14px}
+.intro{margin-bottom:34px}
+.intro>p{max-width:720px;line-height:1.75}
+.identity-lead{line-height:1.4;letter-spacing:-.018em}
+.identity-bio{line-height:1.82}
+.card h2,.card h3{letter-spacing:-.018em;line-height:1.35}
+.card{border-radius:14px;transition:transform .32s var(--ease-out),border-color .32s var(--ease-out),box-shadow .32s var(--ease-out)}
+.interactive-card:hover{transform:translateY(-3px);box-shadow:0 12px 32px #0002,0 0 20px #10c9960e}
+.btn,.theme,.menu-toggle,.identity-social a{transition:background .25s var(--ease-out),color .25s var(--ease-out),border-color .25s var(--ease-out),box-shadow .25s var(--ease-out),transform .25s var(--ease-out)}
+.btn{border-radius:9px;font-weight:600;letter-spacing:0}
+.btn.primary{box-shadow:0 6px 18px #10c99616}
+.btn.primary:hover{box-shadow:0 7px 23px #10c99630}
+nav a::after{transition:transform .32s var(--ease-out)}
+.brand-emblem{animation:none;box-shadow:0 0 15px #10c99622}
+.ambient-scene{opacity:.56}
+html[data-theme=light] .ambient-scene{opacity:.42}
+.identity-home .orbit-a{animation-duration:85s}
+.identity-home .orbit-node{animation-duration:7s}
+.identity-home .identity-frame{transition:transform .45s var(--ease-out),box-shadow .45s var(--ease-out),border-color .45s var(--ease-out)}
+.identity-home .identity-frame:hover{transform:translateY(-3px);box-shadow:0 24px 65px #0004,0 0 22px #10c99622}
+.motion-ready .reveal-item{animation:polishedReveal .56s var(--ease-out) both;animation-delay:var(--reveal-delay,0ms)}
+@keyframes polishedReveal{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.identity-copy h1{font-size:clamp(2.65rem,10vw,4.7rem);letter-spacing:-.035em}.intro h1{line-height:1.16}.intro{margin-bottom:24px}.card{border-radius:12px}.identity-lead{font-size:clamp(1.25rem,4.4vw,1.75rem)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.identity-home .identity-frame:hover,.interactive-card:hover{transform:none}}
