@@ -9,3 +9,5 @@ function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!document.hidden&&
 resize();sync();addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',sync);reduce.addEventListener('change',sync);
 if(!reduce.matches&&'IntersectionObserver' in window){document.body.classList.add('motion-ready');const els=[...document.querySelectorAll('main .intro,main .card')];const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal-item');io.unobserve(e.target)}})},{threshold:.12});els.forEach((el,i)=>{el.style.setProperty('--reveal-delay',Math.min(i%4*65,195)+'ms');io.observe(el)})}
 })();
+
+(()=>{const button=document.querySelector('#resume');const card=button?.closest('.interactive-card');card?.addEventListener('click',e=>{if(!e.target.closest('button,a'))button.click()});})();

@@ -89,3 +89,28 @@ html[data-theme=light] .ambient-scene{opacity:.55}
 html[data-theme=light] .ambient-scene::before{background-image:linear-gradient(#087b5e10 1px,transparent 1px),linear-gradient(90deg,#087b5e10 1px,transparent 1px)}
 @media(prefers-reduced-motion:reduce){.ambient-scene::after,.brand-emblem,.identity-home .orbit-a,.identity-home .orbit-node,.motion-ready .reveal-item{animation:none!important}.ambient-scene canvas{display:none}}
 @media print{.ambient-scene{display:none!important}}
+
+/* Professional interactive surfaces */
+:root{--touch:44px}
+.nav a,.theme,.menu-toggle{min-height:var(--touch);display:inline-flex;align-items:center;justify-content:center}
+.nav .menu-toggle{display:none}
+.nav a{padding-inline:3px}
+.btn{min-height:48px;justify-content:center;touch-action:manipulation}
+.identity-social a{min-height:44px;padding:5px 7px;border-radius:7px}
+.identity-social a:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.profile-link{display:block;cursor:pointer}
+.interactive-card{position:relative;cursor:pointer;isolation:isolate}
+.interactive-card .textlink{min-height:44px;display:inline-flex;align-items:center;gap:6px;margin-top:5px}
+.interactive-card .textlink::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit}
+.interactive-card:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.interactive-card .textlink:focus-visible{outline:none}
+.interactive-card:active,.btn:active{transform:scale(.985)}
+.interactive-card:has(button){cursor:pointer}
+.interactive-card button{min-height:44px}
+.card:not(.interactive-card):hover{transform:none;border-color:var(--line);box-shadow:var(--shadow)}
+.project-detail{margin:22px 0;scroll-margin-top:115px}
+#malware,#network,#akphisher,#contact{scroll-margin-top:115px}
+.ambient-scene{opacity:.72}
+@media(max-width:950px){.nav .menu-toggle{display:inline-flex}.nav nav a{min-height:44px;padding:8px 5px}}
+@media(max-width:520px){.identity-actions .btn{flex:1 1 150px}.identity-social{gap:8px}}
+@media print{.interactive-card .textlink::after{display:none}}
