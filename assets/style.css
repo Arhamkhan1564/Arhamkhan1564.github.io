@@ -270,3 +270,26 @@ html[data-theme=light] .ambient-scene{opacity:.42}
  .compact-page .card h2,.compact-page .card h3{margin:6px 0}
 }
 @media print{body{padding-bottom:0}}
+
+/* Compact cards without sacrificing legibility; one complete row per reading unit. */
+@media screen{
+ main:not(.identity-main){padding-top:clamp(16px,3vh,36px);padding-bottom:18px}
+ main:not(.identity-main) .intro{margin:0 0 18px}
+ main:not(.identity-main) .intro h1{font-size:clamp(2rem,4vw,3.4rem);margin:8px 0}
+ main:not(.identity-main) .intro>p{font-size:16px;line-height:1.5;margin:8px 0}
+ main:not(.identity-main) .grid{margin-top:12px;align-items:stretch;gap:14px}
+ main:not(.identity-main) .card{padding:20px}
+ main:not(.identity-main) .card h2,main:not(.identity-main) .card h3{font-size:clamp(1.2rem,2vw,1.6rem);margin:8px 0}
+ main:not(.identity-main) .card p,main:not(.identity-main) .card li{font-size:15px;line-height:1.55}
+ main:not(.identity-main) .card p{margin:8px 0 12px}
+ main:not(.identity-main) .card .tags{margin-top:8px}
+ main:not(.identity-main) .card .textlink{margin-top:0}
+ main:not(.identity-main) .section{margin-top:22px}
+ main:not(.identity-main) .section>h2,main:not(.identity-main) section>h2{margin:8px 0;font-size:clamp(1.3rem,2.2vw,1.8rem)}
+ .reader-pager [hidden],.journey-nav [hidden]{display:none!important}
+}
+@media screen and (max-width:800px){
+ main:not(.identity-main) .card{padding:14px}
+ main:not(.identity-main) .grid{gap:10px;margin-top:8px}
+ main:not(.identity-main) .card p,main:not(.identity-main) .card li{font-size:14px;line-height:1.5}
+}

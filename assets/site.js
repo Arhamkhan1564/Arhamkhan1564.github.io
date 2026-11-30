@@ -12,68 +12,86 @@ if(!reduce.matches&&'IntersectionObserver' in window){document.body.classList.ad
 
 (()=>{const button=document.querySelector('#resume');const card=button?.closest('.interactive-card');card?.addEventListener('click',e=>{if(!e.target.closest('button,a'))button.click()});})();
 
-/* Keep the opening introduction and real content visible. Only divide long card lists.
-   Buttons sit after content, never on an empty or fixed overlay. */
+
+/* Fit complete grid rows in the actual viewport. Never paginate a single row. */
 (()=>{
- const main=document.querySelector('main#main');
- if(!main||main.classList.contains('identity-main')||document.body.classList.contains('compact-page'))return;
+ const main=document.querySelector('main#main'),header=document.querySelector('header');
+ if(!main||main.classList.contains('identity-main'))return;
  const intro=main.querySelector(':scope > .intro'),journey=main.querySelector('.journey-nav');
  if(!intro||!journey)return;
- const groups=[],units=[];
+ const groups=[];
  for(const el of [...main.children]){
   if(el===intro||el===journey||el.classList.contains('resume-print'))continue;
   const grid=el.classList.contains('grid')?el:[...el.children].find(c=>c.classList.contains('grid'));
-  if(grid&&grid.children.length){
-   const group={outer:el,nodes:[...grid.children]};groups.push(group);
-   for(const node of group.nodes)units.push({node,group});
-  }else{
-   const group={outer:el,nodes:[el]};groups.push(group);units.push({node:el,group});
-  }
+  groups.push({outer:el,grid:grid||null,nodes:grid?[...grid.children]:[el]});
  }
- if(units.length<2)return;
- const pager=document.createElement('div');pager.className='reader-pager';pager.hidden=true;pager.setAttribute('role','navigation');pager.setAttribute('aria-label','More content');
+ if(!groups.length)return;
+ const pager=document.createElement('div');pager.className='reader-pager';pager.hidden=true;pager.setAttribute('role','navigation');pager.setAttribute('aria-label','Content pages');
  const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');
  prev.type=next.type='button';prev.className='btn';next.className='btn primary';prev.textContent='← Previous';next.textContent='View More →';count.className='reader-count';count.setAttribute('aria-live','polite');
- pager.append(prev,count,next);main.insertBefore(pager,journey);
- let pages=[],current=0,timer=0,active=false;
+ const onward=journey.querySelector('a.primary')?.cloneNode(true);if(onward)onward.hidden=true;
+ pager.append(prev,count,next);if(onward)pager.append(onward);main.insertBefore(pager,journey);
+ let rows=[],pages=[],current=0,timer=0,active=false,building=false,lastSize='';
  const hide=(node,state)=>node.classList.toggle('reader-hidden',state);
- function show(start,end){
-  units.forEach((u,i)=>hide(u.node,i<start||i>=end));
-  groups.forEach(g=>hide(g.outer,!g.nodes.some(node=>!node.classList.contains('reader-hidden'))));
+ function revealAll(){for(const g of groups){hide(g.outer,false);g.nodes.forEach(n=>hide(n,false))}}
+ function measureRows(){
+  rows=[];
+  for(const g of groups){
+   if(!g.grid){rows.push({group:g,nodes:g.nodes});continue}
+   let row=null,lastTop=null;
+   for(const node of g.nodes){
+    const top=node.getBoundingClientRect().top;
+    if(!row||Math.abs(top-lastTop)>3){row={group:g,nodes:[]};rows.push(row);lastTop=top}
+    row.nodes.push(node);
+   }
+  }
  }
- function available(){return Math.max(380,(window.innerHeight||document.documentElement.clientHeight)-(document.querySelector('header')?.getBoundingClientRect().height||0)-24)}
- function contentHeight(){return Math.ceil(journey.getBoundingClientRect().top-main.getBoundingClientRect().top)}
- function anchored(){let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}return target?units.findIndex(u=>u.node===target||u.node.contains(target)||u.group.outer===target):-1}
+ function show(start,end){
+  const visible=new Set(rows.slice(start,end).flatMap(r=>r.nodes));
+  groups.forEach(g=>{g.nodes.forEach(n=>hide(n,!visible.has(n)));hide(g.outer,!g.nodes.some(n=>visible.has(n)))});
+ }
+ function fits(){
+  const h=header?.getBoundingClientRect().height||0;
+  const bar=journey.getBoundingClientRect().height||60;
+  const height=window.innerHeight||document.documentElement.clientHeight;
+  const padding=parseFloat(getComputedStyle(main).paddingTop)||0;
+  const start=main.getBoundingClientRect().top;
+  const ends=[intro,...groups.filter(g=>!g.outer.classList.contains('reader-hidden')).map(g=>g.outer)].map(n=>n.getBoundingClientRect().bottom-start);
+  return Math.max(padding,...ends)<=Math.max(0,height-h-bar-12)+2;
+ }
+ function anchored(){let t;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}return t?rows.findIndex(r=>r.nodes.some(n=>n===t||n.contains(t))||r.group.outer===t):-1}
  function render(index,scroll=false){
+  if(!active)return;
   current=Math.max(0,Math.min(index,pages.length-1));const p=pages[current];show(p.start,p.end);
-  pager.hidden=!active;journey.hidden=active&&current<pages.length-1;
-  prev.disabled=current===0;next.hidden=current===pages.length-1;
-  count.textContent='Page '+(current+1)+' of '+pages.length;next.textContent=current===0?'View More →':'Next →';
-  if(scroll){intro.setAttribute('tabindex','-1');intro.focus({preventScroll:true});window.scrollTo(0,0)}
+  pager.hidden=false;journey.hidden=true;prev.disabled=current===0;
+  next.hidden=current===pages.length-1;if(onward)onward.hidden=!next.hidden;
+  count.textContent=(current+1)+' / '+pages.length;next.textContent=current===0?'View More →':'Next →';
+  if(scroll){intro.setAttribute('tabindex','-1');intro.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
  }
  function rebuild(first=false){
-  const old=active&&pages[current]?pages[current].start:0;
-  main.classList.add('reader-measuring');pager.hidden=true;journey.hidden=false;show(0,units.length);
-  if(contentHeight()<=available()){active=false;pages=[];current=0;main.classList.remove('reader-measuring');return}
-  pages=[];let start=0;
-  while(start<units.length){
-   let end=start+1;
-   show(start,end);
-   // Each view must include at least one complete content card; scrolling remains available.
-   while(end<units.length){
-    show(start,end+1);
-    if(contentHeight()>available())break;
-    end++;
+  if(building)return;building=true;
+  const previous=active&&pages[current]?rows[pages[current].start]?.nodes[0]:null;
+  main.classList.add('reader-measuring');pager.hidden=true;journey.hidden=false;revealAll();measureRows();
+  if(rows.length<2||fits()){active=false;pages=[];current=0;}
+  else{
+   pages=[];let start=0;
+   while(start<rows.length){
+    let end=start+1;show(start,end);
+    while(end<rows.length){show(start,end+1);if(!fits())break;end++}
+    pages.push({start,end});start=end;
    }
-   pages.push({start,end});start=end;
+   active=pages.length>1;
+   if(active){
+    const target=first?anchored():previous?rows.findIndex(r=>r.nodes.includes(previous)):0;
+    const i=pages.findIndex(p=>target>=p.start&&target<p.end);render(i<0?0:i)
+   }else{revealAll();pager.hidden=true;journey.hidden=false}
   }
-  active=pages.length>1;
-  if(!active){show(0,units.length);pager.hidden=true;journey.hidden=false}
-  else{const target=first?anchored():-1;const found=pages.findIndex(p=>(target>=0?target:old)>=p.start&&(target>=0?target:old)<p.end);render(found<0?0:found)}
-  main.classList.remove('reader-measuring');
+  main.classList.remove('reader-measuring');building=false;lastSize=innerWidth+'x'+innerHeight;
  }
  prev.addEventListener('click',()=>render(current-1,true));next.addEventListener('click',()=>render(current+1,true));
- window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>rebuild(),200)},{passive:true});
+ window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(lastSize!==innerWidth+'x'+innerHeight)rebuild()},160)},{passive:true});
  window.addEventListener('hashchange',()=>{if(active){const a=anchored(),i=pages.findIndex(p=>a>=p.start&&a<p.end);if(i>=0)render(i,true)}});
  rebuild(true);
+ if(document.fonts?.ready)document.fonts.ready.then(()=>rebuild(false));
+ window.addEventListener('beforeprint',revealAll);window.addEventListener('afterprint',()=>rebuild(false));
 })();
