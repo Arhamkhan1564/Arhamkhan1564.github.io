@@ -19,6 +19,10 @@ if(!reduce.matches&&'IntersectionObserver' in window){document.body.classList.ad
  const main=document.querySelector('main#main'),header=document.querySelector('header');
  if(!main||main.classList.contains('identity-main'))return;
  const intro=main.querySelector(':scope > .intro');if(!intro)return;
+ const navLinks=[...document.querySelectorAll('#site-nav a')];
+ const selected=navLinks.findIndex(a=>a.getAttribute('aria-current')==='page');
+ const nextLink=navLinks[selected+1]||navLinks[0];
+ const onward=nextLink?{url:nextLink.href,label:nextLink.textContent.trim()}:{url:'index.html',label:'Home'};
  const groups=[];
  for(const el of [...main.children]){
   if(el===intro||el.classList.contains('resume-print'))continue;
@@ -57,8 +61,9 @@ if(!reduce.matches&&'IntersectionObserver' in window){document.body.classList.ad
  function render(i,scroll=false){
   if(!active)return;current=Math.max(0,Math.min(i,pages.length-1));const page=pages[current];
   show(page.start,page.end);pager.hidden=false;
-  prev.disabled=current===0;next.disabled=current===pages.length-1;
-  next.textContent=current===0?'View More →':'Next →';count.textContent=(current+1)+' / '+pages.length;
+  prev.disabled=current===0;next.disabled=false;
+  const last=current===pages.length-1;
+  next.textContent=last?'Next: '+onward.label+' →':current===0?'View More →':'Next →';count.textContent=(current+1)+' / '+pages.length;
   if(scroll){intro.setAttribute('tabindex','-1');intro.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
  }
  function rebuild(first=false){
@@ -80,7 +85,7 @@ if(!reduce.matches&&'IntersectionObserver' in window){document.body.classList.ad
   }
   main.classList.remove('reader-measuring');building=false;
  }
- prev.addEventListener('click',()=>render(current-1,true));next.addEventListener('click',()=>render(current+1,true));
+ prev.addEventListener('click',()=>render(current-1,true));next.addEventListener('click',()=>{if(!active)return;if(current===pages.length-1)window.location.assign(onward.url);else render(current+1,true)});
  window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>rebuild(false),180)},{passive:true});
  window.addEventListener('hashchange',()=>{if(active){const a=anchor(),i=pages.findIndex(p=>a>=p.start&&a<p.end);if(i>=0)render(i,true)}});
  rebuild(true);
