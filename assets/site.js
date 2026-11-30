@@ -16,7 +16,7 @@ if(!reduce.matches&&'IntersectionObserver' in window){document.body.classList.ad
    Buttons sit after content, never on an empty or fixed overlay. */
 (()=>{
  const main=document.querySelector('main#main');
- if(!main||main.classList.contains('identity-main'))return;
+ if(!main||main.classList.contains('identity-main')||document.body.classList.contains('compact-page'))return;
  const intro=main.querySelector(':scope > .intro'),journey=main.querySelector('.journey-nav');
  if(!intro||!journey)return;
  const groups=[],units=[];
