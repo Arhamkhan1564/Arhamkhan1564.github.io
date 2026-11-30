@@ -54,7 +54,7 @@ if(!reduce.matches&&'IntersectionObserver' in window){document.body.classList.ad
  function rebuild(first=false){
   const old=active&&pages[current]?pages[current].start:0;
   main.classList.add('reader-measuring');pager.hidden=true;journey.hidden=false;show(0,units.length);
-  if(contentHeight()<=available()||units.length<=2){active=false;pages=[];current=0;main.classList.remove('reader-measuring');return}
+  if(contentHeight()<=available()){active=false;pages=[];current=0;main.classList.remove('reader-measuring');return}
   pages=[];let start=0;
   while(start<units.length){
    let end=start+1;

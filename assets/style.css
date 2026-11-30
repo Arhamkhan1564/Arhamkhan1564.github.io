@@ -237,3 +237,5 @@ html[data-theme=light] .ambient-scene{opacity:.42}
  .journey-nav .btn,.reader-pager .btn{font-size:13px;padding:9px 12px}
 }
 @media print{.journey-nav,.reader-pager{display:none!important}}
+
+.reader-pager [hidden]{display:none!important}
