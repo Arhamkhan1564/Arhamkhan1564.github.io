@@ -1,4 +1,4 @@
-(()=>{const root=document.documentElement;const b=document.querySelector('#theme');let saved;try{saved=localStorage.getItem('theme')}catch{}function set(t){root.dataset.theme=t;b.textContent=t==='light'?'☾':'☀';b.setAttribute('aria-label',t==='light'?'Switch to dark mode':'Switch to light mode');try{localStorage.setItem('theme',t)}catch{}}set(saved==='light'?'light':'dark');b.addEventListener('click',()=>set(root.dataset.theme==='light'?'dark':'light'));document.querySelector('#resume')?.addEventListener('click',()=>window.print())})();
+(()=>{const root=document.documentElement;const b=document.querySelector('#theme');let saved;try{saved=localStorage.getItem('theme')}catch{}function set(t){root.dataset.theme=t;b.textContent=t==='light'?'☾':'☀';b.setAttribute('aria-label',t==='light'?'Switch to dark mode':'Switch to light mode');try{localStorage.setItem('theme',t)}catch{}}set(saved==='light'?'light':'dark');b.addEventListener('click',()=>set(root.dataset.theme==='light'?'dark':'light'))})();
 
 /* Lightweight native canvas network, capped density and no third-party assets. */
 (()=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)');const compact=matchMedia('(max-width:800px), (pointer:coarse)');const scene=document.createElement('div');scene.className='ambient-scene';scene.setAttribute('aria-hidden','true');const canvas=document.createElement('canvas');scene.append(canvas);document.body.prepend(scene);const ctx=canvas.getContext('2d');if(!ctx)return;let w=0,h=0,dpr=1,nodes=[],frame=0,last=0,light=false;const theme=new MutationObserver(()=>{light=document.documentElement.dataset.theme==='light';if(reduce.matches||compact.matches)draw(0)});theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});light=document.documentElement.dataset.theme==='light';
@@ -9,10 +9,6 @@ function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!document.hidden&&
 resize();sync();addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',sync);if(reduce.addEventListener)reduce.addEventListener('change',sync);else reduce.addListener(sync);const compactChanged=()=>{resize();sync()};if(compact.addEventListener)compact.addEventListener('change',compactChanged);else compact.addListener(compactChanged);
 if(!reduce.matches&&'IntersectionObserver' in window){document.body.classList.add('motion-ready');const els=[...document.querySelectorAll('main .intro,main .card')];const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal-item');io.unobserve(e.target)}})},{threshold:.12});els.forEach((el,i)=>{el.style.setProperty('--reveal-delay',Math.min(i%4*40,120)+'ms');io.observe(el)})}
 })();
-
-(()=>{const button=document.querySelector('#resume');const card=button?.closest('.interactive-card');card?.addEventListener('click',e=>{if(!e.target.closest('button,a'))button.click()});})();
-
-
 
 /* Stable screen measurement: browser address bar movement must not turn pages. */
 const portfolioViewport=(()=>{
@@ -29,7 +25,7 @@ const portfolioViewport=(()=>{
  const direct=main.querySelector('.section-next');
  const groups=[];
  for(const el of [...main.children]){
-  if(el===intro||el.classList.contains('resume-print'))continue;
+  if(el===intro)continue;
   const grid=el.classList.contains('grid')?el:[...el.children].find(c=>c.classList.contains('grid'));
   if(grid&&grid.children.length)groups.push({outer:el,grid,nodes:[...grid.children]});
   else if(el.classList.contains('card')||el.querySelector('.card'))groups.push({outer:el,grid:null,nodes:[el]});
@@ -106,7 +102,8 @@ const portfolioViewport=(()=>{
  const main=document.querySelector('main.identity-main'),hero=main?.querySelector('.identity-hero'),copy=hero?.querySelector('.identity-copy'),visual=hero?.querySelector('.identity-visual'),bottom=main?.querySelector('.identity-bottom');
  if(!main||!hero||!copy||!visual||!bottom)return;
  const first=[copy.querySelector('.identity-kicker'),copy.querySelector('h1'),copy.querySelector('.identity-role'),visual].filter(Boolean);
- const second=[copy.querySelector('.identity-lead'),copy.querySelector('.identity-bio'),copy.querySelector('.identity-actions'),copy.querySelector('.identity-social'),bottom].filter(Boolean);
+ // Keep the CV and contact links visible on both home screens.
+ const second=[copy.querySelector('.identity-lead'),copy.querySelector('.identity-bio'),copy.querySelector('.identity-social'),bottom].filter(Boolean);
  if(!first.length||!second.length)return;
  const pager=document.createElement('div');pager.className='reader-pager phone-home-pager';pager.hidden=true;pager.setAttribute('role','navigation');pager.setAttribute('aria-label','Home pages');
  const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span'),end=document.createElement('a');
